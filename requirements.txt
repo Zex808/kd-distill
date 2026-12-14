@@ -1,11 +1,11 @@
 # Core ML
-torch>=2.2.0
+torch>=2.13.0
 transformers>=4.40.0
 accelerate>=0.30.0
 datasets>=2.19.0
 
 # UI
-gradio>=4.36.0
+gradio>=6.16.0
 
 # API providers
 openai>=1.30.0
