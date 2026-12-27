@@ -10,6 +10,7 @@ Tabs:
 """
 
 import gradio as gr
+import pandas as pd
 import json, os, yaml, asyncio, threading
 from pathlib import Path
 
@@ -111,14 +112,17 @@ def do_train(
         losses = _trainer.train(progress_cb=_prog, loss_cb=_loss_cb)
 
         # Build plot data
-        plot_data = [[i, l] for i, l in enumerate(losses)]
+        # gr.LinePlot needs a DataFrame whose columns match its x/y names
+        plot_data = pd.DataFrame(
+            {"step": list(range(len(losses))), "loss": losses}
+        )
         return (
             f"✅ Training done! Final loss: {losses[-1]:.4f}\n"
             f"📁 Saved → {cfg['training']['output_dir']}/final",
             plot_data,
         )
     except Exception as e:
-        return f"❌ {e}", []
+        return f"❌ {e}", pd.DataFrame({"step": [], "loss": []})
 
 
 # ── Tab 3: Evaluate ────────────────────────────────────────────────────────────
@@ -207,7 +211,8 @@ CSS = """
 .status-box textarea { font-family: monospace; }
 """
 
-with gr.Blocks(title="KD Pipeline", theme=gr.themes.Soft(), css=CSS) as demo:
+# Gradio 6: theme and css are passed to launch(), not Blocks()
+with gr.Blocks(title="KD Pipeline") as demo:
     gr.Markdown(
         "# 🎓 Knowledge Distillation Pipeline\n"
         "**API / Ollama Teacher → Small Local Student**  |  "
@@ -331,7 +336,10 @@ with gr.Blocks(title="KD Pipeline", theme=gr.themes.Soft(), css=CSS) as demo:
 
 
 def main():
-    demo.launch(server_port=7860, share=False, show_error=True)
+    demo.launch(
+        server_port=7860, share=False, show_error=True,
+        theme=gr.themes.Soft(), css=CSS,
+    )
 
 
 if __name__ == "__main__":

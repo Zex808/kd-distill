@@ -12,8 +12,9 @@ if (-not $SkipInstall) {
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
 
-    # PyTorch with CUDA 12.1 — change cu121 → cpu if no GPU
-    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121 --quiet
+    # PyTorch with CUDA 13.0 (needs NVIDIA driver 580+). Older driver: use cu126 (no RTX 50 support). No GPU: use cpu.
+    # Must come before requirements.txt, or pip pulls the CPU-only torch from PyPI on Windows.
+    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130 --quiet
 
     # Remaining deps
     pip install -r requirements.txt --quiet
